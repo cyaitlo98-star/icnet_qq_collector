@@ -27,10 +27,11 @@ class CollectorPipeline:
         browser = BrowserManager(self.config).open()
         try:
             extractor = IcNetExtractor(self.config, browser.page)
-            records = extractor.collect(part_no=part_no, max_pages=self.config.max_pages)
+            csv_path = extractor.export([], part_no=part_no) if export else None
+            records = extractor.collect(part_no=part_no, max_pages=self.config.max_pages, csv_path=csv_path)
             if not export:
                 return PipelineResult(records=records)
-            csv_path = extractor.export(records, part_no=part_no)
+            csv_path = extractor.export(records, part_no=part_no, csv_path=csv_path)
             LOGGER.info("Exported CSV: %s", csv_path)
             return PipelineResult(records=records, csv_path=csv_path)
         finally:

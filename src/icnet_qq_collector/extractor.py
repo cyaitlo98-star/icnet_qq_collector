@@ -25,6 +25,19 @@ def _now_slug() -> str:
     return time.strftime("%Y%m%d_%H%M%S")
 
 
+def _csv_fieldnames() -> list[str]:
+    return list(CompanyRecord(query_part_no="", page_no=0, row_no=0).to_dict().keys())
+
+
+def _write_csv(csv_path: Path, records: list[CompanyRecord]) -> None:
+    fieldnames = _csv_fieldnames()
+    with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        for record in records:
+            writer.writerow(record.to_dict())
+
+
 class HoverNetworkProbe:
     def __init__(self, page: Any, hover_wait_seconds: float):
         self.page = page
@@ -138,20 +151,29 @@ class IcNetExtractor:
             max_ms=self.config.typing_max_ms,
         )
         search_button = self._first_visible(self.page, self.config.site.search_button_candidates)
-        if search_button is None:
-            raise RuntimeError("Search button not found")
         before_url = self.page.url
-        human_click(self.page, search_button)
+        if search_button is not None:
+            human_click(self.page, search_button)
+        else:
+            LOGGER.warning("Search button not found; submitting with Enter key")
+            with suppress(Exception):
+                search_input.focus()
+            with suppress(Exception):
+                self.page.actions.type('\n')
         self._wait_after_navigation(before_url)
 
-    def collect(self, part_no: str, max_pages: int) -> list[CompanyRecord]:
+    def collect(self, part_no: str, max_pages: int, csv_path: Path | None = None) -> list[CompanyRecord]:
         self.open_search_page(part_no)
+        auto_max_pages = self._detect_total_pages() if max_pages <= 0 else max_pages
         results: list[CompanyRecord] = []
-        for page_no in range(1, max_pages + 1):
+        for page_no in range(1, auto_max_pages + 1):
             LOGGER.info("Collecting page %s", page_no)
             page_records = self.collect_current_page(part_no=part_no, page_no=page_no)
             results.extend(page_records)
-            if page_no >= max_pages:
+            if csv_path is not None:
+                _write_csv(csv_path, results)
+                LOGGER.info("Persisted CSV after page %s: %s", page_no, csv_path)
+            if page_no >= auto_max_pages:
                 break
             if not self.goto_next_page(part_no=part_no):
                 break
@@ -210,17 +232,10 @@ class IcNetExtractor:
             return f"https://www.ic.net.cn/search/{encoded_part}.html"
         return f"https://www.ic.net.cn/search/{encoded_part}.html?page={page_no}"
 
-    def export(self, records: list[CompanyRecord], part_no: str) -> Path:
-        slug = _now_slug()
-        csv_path = self.config.output_dir / f"{part_no}_{slug}.csv"
-        fieldnames = list(CompanyRecord(query_part_no="", page_no=0, row_no=0).to_dict().keys())
-
-        with csv_path.open("w", newline="", encoding="utf-8-sig") as handle:
-            writer = csv.DictWriter(handle, fieldnames=fieldnames)
-            writer.writeheader()
-            for record in records:
-                writer.writerow(record.to_dict())
-        return csv_path
+    def export(self, records: list[CompanyRecord], part_no: str, csv_path: Path | None = None) -> Path:
+        target_path = csv_path or (self.config.output_dir / f"{part_no}_{_now_slug()}.csv")
+        _write_csv(target_path, records)
+        return target_path
 
     def _probe_row_qq(self, row: Any, record: CompanyRecord, probe: HoverNetworkProbe) -> HoverProbeResult:
         qq_icon = self._find_qq_icon(row)
@@ -453,6 +468,63 @@ class IcNetExtractor:
                 text = self._element_text(item)
                 if "下一页" in text or "next" in text.lower() or not text:
                     return item
+        return None
+
+    def _detect_total_pages(self) -> int:
+        current_page = self._current_page_number() or 1
+        max_seen = self._max_visible_page_number() or current_page
+        while True:
+            next_group = self._find_next_group_button(max_seen=max_seen)
+            if next_group is None:
+                break
+            before_signature = self._page_signature()
+            human_click(self.page, next_group)
+            if not self._wait_for_page_turn(before_signature):
+                break
+            current_visible_max = self._max_visible_page_number() or max_seen
+            if current_visible_max <= max_seen:
+                break
+            max_seen = current_visible_max
+        if current_page != 1:
+            first_page_url = self._build_results_page_url(part_no=self._current_part_no(), page_no=1)
+            before_url = self.page.url
+            self.page.get(first_page_url, timeout=self.config.default_timeout_seconds)
+            self._wait_after_navigation(before_url)
+        return max_seen
+
+    def _current_part_no(self) -> str:
+        match = re.search(r'/search/([^./?]+)\.html', self.page.url)
+        if not match:
+            return ''
+        return match.group(1)
+
+    def _max_visible_page_number(self) -> int | None:
+        numbers: list[int] = []
+        for item in self._eles(self.page, 'css:div.pagepicker li a, css:div.pagepicker li'):
+            if not self._is_displayed(item):
+                continue
+            text = self._normalize_cell_text(self._element_text(item))
+            if text.isdigit():
+                numbers.append(int(text))
+        return max(numbers) if numbers else None
+
+    def _find_next_group_button(self, max_seen: int) -> Any | None:
+        candidates = self._eles(self.page, 'css:div.pagepicker a')
+        visible = [item for item in candidates if self._is_displayed(item)]
+        for item in reversed(visible):
+            text = self._normalize_cell_text(self._element_text(item))
+            onclick = str(item.attr('onclick') or '')
+            class_name = str(item.attr('class') or '').lower()
+            if self._is_disabled(item):
+                continue
+            if text.isdigit():
+                continue
+            if 'pageTo' in onclick:
+                nums = [int(n) for n in re.findall(r'pageTo\((\d+)\)', onclick)]
+                if nums and max(nums) > max_seen:
+                    return item
+            if any(flag in class_name for flag in ('next', 'more', 'lastpage', 'nextpage')):
+                return item
         return None
 
     def _current_page_number(self) -> int | None:

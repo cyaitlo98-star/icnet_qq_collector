@@ -10,7 +10,7 @@
 4. 对当前行企鹅 QQ 图标执行真实鼠标 hover
 5. 从 `span.qqNumTips` 读取 QQ 号
 6. 只导出 `csv`
-7. 在结果页内按页继续采集，直到达到 `--max-pages` 或无法继续翻页
+7. 默认自动判断总页数并继续采集到最后一页
 
 详细流程见 [docs/execution_flow.md](docs/execution_flow.md)。
 
@@ -31,8 +31,7 @@ PYTHONPATH=src python3 -m icnet_qq_collector inspect \
   --mode drission \
   --part-no ICM-42688-P \
   --chrome-debug-address 127.0.0.1:9222 \
-  --max-pages 9 \
-  --max-rows 5
+  --max-rows 50
 ```
 
 也可以直接使用安装后的脚本入口：
@@ -55,6 +54,8 @@ icnet-qq-collector inspect --mode drission --part-no ICM-42688-P --chrome-debug-
 - 不直接用 JS 调 QQ 接口。
 - 通过 hover 当前行企鹅图标，读取页面自然出现的小白框 QQ。
 - 当前只生成 `data/output/*.csv`。
+- 默认自动判断总页数并采集到最后一页。
+- `--max-pages` 现在仅作为可选上限，用于调试或限流。
 - hover 失败时会回落为 `manual_review`，避免误写电话/商务通号。
 
 ## 输出

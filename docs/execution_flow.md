@@ -13,7 +13,7 @@
 - `inspect`
 - `--mode {visual,drission}`
 - `--part-no <型号>`
-- `--max-pages <页数>`
+- `--max-pages <页数上限，可选>`
 - `--max-rows <每页最多采集行数>`
 - `--chrome-debug-address 127.0.0.1:9222`
 - `--log-level`
@@ -36,7 +36,7 @@
 - Chrome 调试地址
 - 截图目录 `data/screenshots/`
 - 输出目录 `data/output/`
-- `max_pages`
+- `max_pages`（可选上限；当为 0 时自动采到最后一页）
 - `max_rows`
 - hover 等待时间
 - 搜索结果页选择器候选项
@@ -110,6 +110,7 @@ Drission 模式执行入口在：
 - 询价区：`div.result_askPrice`
 - QQ 图标：`div.result_askPrice a.qqicon`
 - QQ 小白框：`div.result_askPrice span.qqNumTips`
+- 分页条：`div.pagepicker li a`
 
 ## 7. 每页供应商采集流程
 
@@ -173,14 +174,16 @@ QQ 捕获逻辑在 `_probe_row_qq()`。
 - `_current_page_number()`
 - `_find_numeric_page_link()`
 - `_build_results_page_url()`
+- `_detect_total_pages()`
 
 当前流程：
 
-1. 先尝试读取当前页码 `.pagepicker li.current`
-2. 计算目标页码 `current + 1`
-3. 优先点击 `.pagepicker` 数字页签
-4. 如果点击后没有成功翻页，则回退到规范化分页 URL
+1. 先在 `div.pagepicker` 中识别当前页码和可见数字页签
+2. 如果未显式设置 `--max-pages`，则自动探测总页数
+3. 优先点击数字页签翻页
+4. 如果点击翻页失败，则回退到规范化结果页 URL
 5. 进入下一页后继续按同样流程逐行采集
+6. 默认自动采到最后一页
 
 ## 10. 导出结构
 
@@ -224,9 +227,14 @@ PYTHONPATH=src python3 -m icnet_qq_collector inspect \
   --mode drission \
   --part-no ICM-42688-P \
   --chrome-debug-address 127.0.0.1:9222 \
-  --max-pages 9 \
-  --max-rows 5 \
+  --max-rows 50 \
   --log-level INFO
+```
+
+如果只想做调试上限控制，也可以额外传：
+
+```bash
+--max-pages 3
 ```
 
 使用前提：
@@ -240,9 +248,10 @@ PYTHONPATH=src python3 -m icnet_qq_collector inspect \
 当前项目已经验证通过的链路是：
 
 - 停留在搜索结果页
+- 自动判断总页数并分页采集
 - 逐行读取当前可见供应商字段
 - hover 当前行企鹅图标
 - 从 `span.qqNumTips` 提取 QQ
-- 支持至少多页采集
+- 只导出 CSV
 
 当前文档以这条已验证链路为准，而不是旧的 visual/OCR 主流程。

@@ -18,7 +18,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="Execution mode. visual uses the current foreground Chrome window; drission attaches to an existing logged-in Chrome debug session.",
     )
     parser.add_argument("--part-no", required=True, help="Part number to search")
-    parser.add_argument("--max-pages", type=int, default=1, help="Maximum pages to collect")
+    parser.add_argument("--max-pages", type=int, default=0, help="Optional upper bound on pages to collect. Omit or use 0 to auto-detect the last page.")
     parser.add_argument("--max-rows", type=int, default=3, help="Maximum rows to probe on each page")
     parser.add_argument(
         "--chrome-debug-address",

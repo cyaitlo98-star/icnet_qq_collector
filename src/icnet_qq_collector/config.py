@@ -17,15 +17,20 @@ class SiteConfig:
     login_hosts: tuple[str, ...] = ("member.ic.net.cn",)
     search_input_candidates: list[str] = field(
         default_factory=lambda: [
+            "css:input.head_searchInput",
+            "css:input[placeholder*='型号或参数']",
+            "css:input[placeholder*='型号']",
             "css:input[name='keyword']",
             "css:input[name='wd']",
-            "css:input[placeholder*='型号']",
             "css:input[placeholder*='搜索']",
             "css:input[type='text']",
         ]
     )
     search_button_candidates: list[str] = field(
         default_factory=lambda: [
+            "css:input.search_bigbtn[value='查型号']",
+            "css:input.search_bigbtn",
+            "xpath://input[@type='button' and contains(@value, '查型号')]",
             "xpath://button[contains(normalize-space(.), '查询')]",
             "css:input[value='查询']",
             "css:.search-btn",
@@ -155,7 +160,7 @@ class RuntimeConfig:
     results_region_top_ratio: float = 0.50
     results_region_width_ratio: float = 0.72
     results_region_height_ratio: float = 0.35
-    max_pages: int = 1
+    max_pages: int = 0
     max_rows: int = 3
     use_ocr_fallback: bool = True
     save_failed_screenshots: bool = True
@@ -178,7 +183,7 @@ class RuntimeConfig:
 
 
 def load_runtime_config(
-    chrome_debug_address: str | None = None, max_pages: int = 1, max_rows: int = 3
+    chrome_debug_address: str | None = None, max_pages: int = 0, max_rows: int = 3
 ) -> RuntimeConfig:
     config = RuntimeConfig(
         chrome_debug_address=chrome_debug_address or os.getenv("ICNET_CHROME_DEBUG_ADDRESS"),

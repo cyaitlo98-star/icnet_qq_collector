@@ -41,4 +41,27 @@ class BrowserManager:
         opts = ChromiumOptions(read_file=False)
         opts.set_address(self.config.chrome_debug_address)
         page = ChromiumPage(addr_or_opts=opts)
+        self._prefer_icnet_tab(page)
         return BrowserBundle(page=page, owns_browser=False)
+
+    def _prefer_icnet_tab(self, page: ChromiumPage) -> None:
+        preferred_tab = None
+        fallback_tab = None
+        for tab_id in getattr(page, 'tab_ids', []):
+            with suppress(Exception):
+                tab = page.get_tab(tab_id)
+                url = str(getattr(tab, 'url', '') or '')
+                if not url:
+                    continue
+                if self.config.site.is_search_results_url(url):
+                    preferred_tab = tab
+                    break
+                if self.config.site.is_icnet_url(url) and fallback_tab is None:
+                    fallback_tab = tab
+        target = preferred_tab or fallback_tab
+        if target is None:
+            return
+        with suppress(Exception):
+            target.set.activate()
+        with suppress(Exception):
+            page.get_tab(target.tab_id)

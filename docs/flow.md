@@ -10,7 +10,7 @@
 4. 提取当前可见字段：公司、徽标、型号、厂商、批号、数量、封装、仓库、说明、日期
 5. hover 当前行 `div.result_askPrice a.qqicon`
 6. 从 `span.qqNumTips` 读取 QQ
-7. 翻页继续采集
+7. 默认自动判断总页数并翻页采集到最后一页
 8. 只导出 `csv`
 
 详细执行链路见 [execution_flow.md](execution_flow.md)。
