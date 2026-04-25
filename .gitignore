@@ -1,0 +1,4 @@
+.DS_Store
+.venv/
+.chrome-profile/
+data/.DS_Store
