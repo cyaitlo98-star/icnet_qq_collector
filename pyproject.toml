@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "icnet-qq-collector"
+version = "0.1.0"
+description = "Human-like ICNET company and QQ collector"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "DrissionPage>=4.1,<5",
+    "Pillow>=10.0.0",
+    "opencv-python>=4.10.0",
+    "paddleocr>=2.8.0",
+    "paddlepaddle>=3.0.0",
+    "openpyxl>=3.1.0",
+    "pyautogui>=0.9.54",
+    "pyobjc-core>=11,<12; platform_system == 'Darwin'",
+    "pyobjc-framework-Cocoa>=11,<12; platform_system == 'Darwin'",
+    "pyobjc-framework-Quartz>=11,<12; platform_system == 'Darwin'",
+]
+
+[project.scripts]
+icnet-qq-collector = "icnet_qq_collector.cli:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

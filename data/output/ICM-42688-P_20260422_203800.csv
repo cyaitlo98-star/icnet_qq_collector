@@ -1,0 +1,4 @@
+﻿query_part_no,page_no,row_no,company_name,part_no,manufacturer,lot_no,quantity,package,warehouse,description,date_text,qq_number,qq_source,capture_status,capture_time,remark
+ICM-42688-P,1,1,深圳市鸿长为电子有限公司,替,AP6236,5527,AMPAK,￥13.5,2125+,,,,,manual_review,2026-04-22T20:37:13,visual hover OCR failed
+ICM-42688-P,1,2,深圳市龙源达微电子有限..,进口品牌光耦,STM32F103RCT6,5000,￥8.8,天天天,26+,,,,,manual_review,2026-04-22T20:37:36,visual hover OCR failed
+ICM-42688-P,1,3,瑞斯特半导体深圳市淘芯电子有限公司,.P521GB、CYTLP185GB、CYTLP181GB,MMBT5551,400000,瑞斯特半导体,￥0.036,264,深圳市淘芯电子有限公司,,,,manual_review,2026-04-22T20:37:59,visual hover OCR failed

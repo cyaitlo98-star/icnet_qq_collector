@@ -1,0 +1,2 @@
+﻿query_part_no,page_no,row_no,company_name,part_no,manufacturer,lot_no,quantity,package,warehouse,description,date_text,qq_number,qq_source,capture_status,capture_time,remark
+ICM-42688-P,1,1,瑞斯特半导体,521GB、CYTLP185GB、CYTLP181GB,17、CYMOC3021、CYHCPL2630,MMBT5551,400000,￥0.036,7天,26+,深圳市淘,,,manual_review,2026-04-22T20:09:00,visual hover OCR failed

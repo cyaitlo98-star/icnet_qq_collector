@@ -1,0 +1,4 @@
+﻿query_part_no,page_no,row_no,company_name,part_no,manufacturer,lot_no,quantity,package,warehouse,description,date_text,qq_number,qq_source,capture_status,capture_time,remark
+STM32F405RGT6,1,1,深圳市鸿长为电子有限公司,产,替,代,AP6236,5527,AMPAK,￥13.5,2125+,,,manual_review,2026-04-22T22:48:48,visual hover OCR failed
+STM32F405RGT6,1,2,深圳市龙源达微电子有限..,进口品牌光耦,STM32F103RCT6,5000,ST,￥8.8,26+,,,,,manual_review,2026-04-22T22:49:37,visual hover OCR failed
+STM32F405RGT6,1,3,瑞斯特半导体深圳市淘芯电子有限公司,CYTLP127、CYTLP521GB、CYTLP185GB、CYTLP181GB,MMBT5551,400000,瑞斯特半导体,￥0.036,26+,深圳市淘芯电子有限公司,,,,manual_review,2026-04-22T22:50:23,visual hover OCR failed

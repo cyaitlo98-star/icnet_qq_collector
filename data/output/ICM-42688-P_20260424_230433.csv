@@ -1,0 +1,3 @@
+﻿query_part_no,page_no,row_no,company_name,part_no,manufacturer,lot_no,quantity,package,warehouse,description,date_text,qq_number,qq_source,capture_status,capture_time,remark
+ICM-42688-P,1,1,深圳市纳睿斯电子科技有限公司,口,ICM-42688-P,INVENSENSE,25+26+,12580,LGA14,深圳12580,原装现货特价,42688,ocr,success,2026-04-24T23:00:56,visual hover OCR
+ICM-42688-P,2,1,深圳市吉贤得电子销售部深圳市灵星芯微电子科技有限公司,18928453188,吉,深圳市吉贤得电子销售部,A,深圳市灵星芯微电子科技有限公司,Uu,有优势集道资源可交流合作共真,传感器中高端IC芯片,13823221138,ocr,success,2026-04-24T23:04:32,visual hover OCR
