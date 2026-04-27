@@ -1,2 +1,0 @@
-﻿query_part_no,page_no,row_no,company_name,part_no,manufacturer,lot_no,quantity,package,warehouse,description,date_text,qq_number,qq_source,capture_status,capture_time,remark
-ICM-42688-P,1,1,深圳市鸿长为电子有限公司,AP6236,5527,AMPAK,￥13.5,2125+,,,,,,manual_review,2026-04-22T20:30:31,visual hover OCR failed

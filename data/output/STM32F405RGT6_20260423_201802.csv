@@ -1,2 +1,0 @@
-﻿query_part_no,page_no,row_no,company_name,part_no,manufacturer,lot_no,quantity,package,warehouse,description,date_text,qq_number,qq_source,capture_status,capture_time,remark
-STM32F405RGT6,1,1,有限公司,口,200,STM32F103C8160,现名2：,ST,24+,21900,LQFP48,,,manual_review,2026-04-23T20:18:01,visual hover OCR failed
